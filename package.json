@@ -27,7 +27,7 @@
     "fs-extra": "10.1.0",
     "idb-keyval": "6.2.2",
     "idb-wrapper": "1.7.2",
-    "kobs": "github:KAESapps/kobs#db92f22b94ee4c95da707811eeb5432aca217726",
+    "kobs": "github:KAESapps/kobs#e79c76ea99fc0561dd560beb2b128b4d4425b8f5",
     "ld-jsonstream": "2.0.2",
     "locale-index-of": "1.0.8",
     "lodash": "4.17.21",
