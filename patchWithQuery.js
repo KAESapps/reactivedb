@@ -7,6 +7,38 @@
 */
 const log = require("./log").sub("patch")
 
+// résumé de la réponse d'une commande pour le log : un fichier généré (Buffer, base64…) ne doit pas y être recopié
+// (sérialisé en json, un Buffer devient un tableau de nombres : ~3,5 caractères par octet)
+const MAX_STRING_LOG = 1000
+const MAX_DEPTH_LOG = 5
+const summarizeRes = (value, depth) => {
+  depth = depth || 0
+  if (value === null || typeof value !== "object") {
+    if (typeof value === "string" && value.length > MAX_STRING_LOG) {
+      return value.slice(0, 100) + `… <tronqué : ${value.length} caractères>`
+    }
+    return value
+  }
+  if (value instanceof ArrayBuffer) {
+    return `<ArrayBuffer ${value.byteLength} octets>`
+  }
+  if (ArrayBuffer.isView(value)) {
+    // Buffer, Uint8Array…
+    const type = (value.constructor && value.constructor.name) || "binaire"
+    return `<${type} ${value.byteLength} octets>`
+  }
+  if (value instanceof Error) return value
+  if (depth >= MAX_DEPTH_LOG) return "<…>"
+  if (Array.isArray(value)) {
+    return value.map((v) => summarizeRes(v, depth + 1))
+  }
+  const ret = {}
+  Object.keys(value).forEach((k) => {
+    ret[k] = summarizeRes(value[k], depth + 1)
+  })
+  return ret
+}
+
 module.exports = (store) => {
   const handleRet = (p, arg, metadata) => {
     if (!p) {
@@ -29,7 +61,7 @@ module.exports = (store) => {
       // allow operator to return explicit result to client while patching
       log.debug("command accepted", {
         cmd: arg,
-        res: p.res,
+        res: summarizeRes(p.res),
         patch: p.patch,
         metadata,
       })
